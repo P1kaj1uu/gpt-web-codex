@@ -1,0 +1,109 @@
+{
+  "name": "web-mcp-assistant",
+  "version": "0.2.5",
+  "description": "一键部署与管理 Coding Tools MCP、OpenAI Tunnel 和 ChatGPT 接入的 Windows 与 macOS 桌面助手",
+  "author": "3169657175",
+  "license": "MIT",
+  "main": "electron/main.js",
+  "scripts": {
+    "icon:build": "node scripts/generate-icon.js",
+    "start": "electron .",
+    "test": "node scripts/run-python-tests.js && node --test tests/*.test.js && node scripts/check-source-root-clean.js",
+    "audit:prod": "npm audit --omit=dev",
+    "dist": "npm run icon:build && npm test && electron-builder",
+    "runtime:prepare:win": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/prepare-native-runtime.ps1",
+    "runtime:prepare:mac": "node scripts/prepare-native-runtime-mac.js",
+    "dist:win": "npm run runtime:prepare:win && npm run icon:build && npm test && electron-builder --win nsis --x64",
+    "dist:mac": "npm run runtime:prepare:mac && npm run icon:build && npm test && electron-builder --mac dmg zip",
+    "dist:mac:local": "npm run runtime:prepare:mac && npm run icon:build && npm test && electron-builder --mac dmg zip --config.mac.forceCodeSigning=false --config.mac.identity=- --config.mac.notarize=false",
+    "dist:dir": "npm run icon:build && electron-builder --dir"
+  },
+  "devDependencies": {
+    "electron": "43.2.0",
+    "electron-builder": "^26.15.3"
+  },
+  "build": {
+    "appId": "com.gptwebcodex.assistant",
+    "productName": "网页 MCP 助手",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "package.json",
+      "electron/**/*",
+      "renderer/**/*",
+      "LICENSE",
+      "THIRD_PARTY_NOTICES.md"
+    ],
+    "extraResources": [
+      {
+        "from": "resources",
+        "to": "resources",
+        "filter": [
+          "coding-tools-mcp/**/*",
+          "!**/__pycache__/**/*",
+          "!**/*.pyc"
+        ]
+      }
+    ],
+    "win": {
+      "icon": "electron/app-icon.ico",
+      "artifactName": "web-mcp-assistant-setup-${version}-windows-${arch}.${ext}",
+      "extraResources": [
+        {
+          "from": "resources",
+          "to": "resources",
+          "filter": [
+            "tools/*.exe",
+            "tools/openai-tunnel-client/**/*",
+            "native-python/win-x64/**/*",
+            "!**/__pycache__/**/*",
+            "!**/*.pyc"
+          ]
+        }
+      ],
+      "target": [
+        "nsis"
+      ]
+    },
+    "mac": {
+      "icon": "electron/app-icon.png",
+      "category": "public.app-category.developer-tools",
+      "artifactName": "web-mcp-assistant-setup-${version}-mac-${arch}.${ext}",
+      "forceCodeSigning": true,
+      "hardenedRuntime": true,
+      "entitlements": "electron/entitlements.mac.plist",
+      "entitlementsInherit": "electron/entitlements.mac.plist",
+      "notarize": true,
+      "extraResources": [
+        {
+          "from": "resources",
+          "to": "resources",
+          "filter": [
+            "tools/darwin-${arch}/**/*",
+            "tools/openai-tunnel-client/**/*",
+            "native-python/darwin-${arch}/**/*",
+            "!**/__pycache__/**/*",
+            "!**/*.pyc"
+          ]
+        }
+      ],
+      "target": [
+        "dmg",
+        "zip"
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": "always",
+      "createStartMenuShortcut": true,
+      "shortcutName": "网页 MCP 助手",
+      "installerIcon": "electron/app-icon.ico",
+      "uninstallerIcon": "electron/app-icon.ico",
+      "installerHeaderIcon": "electron/app-icon.ico",
+      "runAfterFinish": true
+    }
+  }
+}

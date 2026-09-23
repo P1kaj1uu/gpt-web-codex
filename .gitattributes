@@ -1,0 +1,17 @@
+# GitHub Linguist 按源码扩展名识别项目语言
+*.js linguist-language=JavaScript
+*.py linguist-language=Python
+*.html linguist-language=HTML
+*.css linguist-language=CSS
+*.ps1 linguist-language=PowerShell
+
+# 内置第三方依赖不计入项目语言统计；保留 MCP Runtime 源码统计
+resources/coding-tools-mcp/python_vendor/** linguist-vendored
+resources/native-python/** linguist-vendored
+resources/tools/** linguist-vendored
+node_modules/** linguist-vendored
+
+# 构建产物和自动生成的契约不计入语言统计
+dist/** linguist-generated
+package-lock.json linguist-generated
+resources/coding-tools-mcp/schema-contract.json linguist-generated
